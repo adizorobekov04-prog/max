@@ -1,15 +1,20 @@
-import asyncio, logging
+import asyncio
+import logging
+import os  # Добавлен импорт для работы с переменными окружения
 from maxapi import Bot, Dispatcher, F
 from maxapi.types import MessageCreated
 
 logging.basicConfig(level=logging.INFO)
 
-TOKEN = "ваш токен"
-ADMIN_ID = 227453727
+# Берем токен из переменной окружения Render (MAX_BOT_TOKEN)
+TOKEN = os.getenv("MAX_BOT_TOKEN")
+if not TOKEN:
+    raise ValueError("Не задана переменная окружения MAX_BOT_TOKEN!")
+
+ADMIN_ID = 123456789  # Замените на ваш реальный ID администратора
 
 bot = Bot(TOKEN)
 dp = Dispatcher()
-
 
 sessions = {}
 
@@ -60,7 +65,15 @@ async def handle(event: MessageCreated):
     del sessions[user_id]
 
 async def main():
-    await dp.start_polling(bot)
+    logging.info("Бот запускается...")
+    try:
+        await dp.start_polling(bot)
+    finally:
+        # Корректно закрываем сессию при остановке бота
+        await bot.close()
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    except (KeyboardInterrupt, SystemExit):
+        logging.info("Бот остановлен.")
