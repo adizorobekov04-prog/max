@@ -1,17 +1,16 @@
 import asyncio
 import logging
-import os  # Добавлен импорт для работы с переменными окружения
+import os
 from maxapi import Bot, Dispatcher, F
 from maxapi.types import MessageCreated
 
 logging.basicConfig(level=logging.INFO)
 
-# Берем токен из переменной окружения Render (MAX_BOT_TOKEN)
 TOKEN = os.getenv("MAX_BOT_TOKEN")
 if not TOKEN:
     raise ValueError("Не задана переменная окружения MAX_BOT_TOKEN!")
 
-ADMIN_ID = 227453727  # Замените на ваш реальный ID администратора
+ADMIN_ID = 227453727  # Убедитесь, что это ваш реальный ID
 
 bot = Bot(TOKEN)
 dp = Dispatcher()
@@ -24,6 +23,7 @@ QUESTIONS = [
     ("phone", "Введите номер телефона для связи:"),
 ]
 
+# --- ВОТ ЗДЕСЬ ВАШ ОБРАБОТЧИК ---
 @dp.message_created(F.message.body.text)
 async def handle(event: MessageCreated):
     user_id = event.message.sender.user_id
@@ -36,7 +36,7 @@ async def handle(event: MessageCreated):
     if text in ("/start", "/zapis") or user_id not in sessions:
         sessions[user_id] = {"step": 0, "data": {}}
         await event.message.answer(
-            "Здравствуйте! Запись в школу тхэквондо 🥋\n" + QUESTIONS[0][1]
+            "Здравствуйте! Запись в школу тайквондо 🥋\n" + QUESTIONS[0][1]
         )
         return
 
@@ -53,7 +53,7 @@ async def handle(event: MessageCreated):
     await bot.send_message(
         user_id=ADMIN_ID,
         text=(
-            "🆕 Новая заявка в школу тхэквондо\n\n"
+            "🆕 Новая заявка в школу тайквондо\n\n"
             f"Родитель: {d['parent']}\n"
             f"Ребёнок: {d['child']}\n"
             f"Телефон: {d['phone']}"
@@ -64,12 +64,12 @@ async def handle(event: MessageCreated):
     )
     del sessions[user_id]
 
+# --- И ЗДЕСЬ ФУНКЦИЯ ЗАПУСКА ---
 async def main():
     logging.info("Бот запускается...")
     try:
         await dp.start_polling(bot)
     finally:
-        # Корректно закрываем сессию при остановке бота
         await bot.close()
 
 if __name__ == "__main__":
