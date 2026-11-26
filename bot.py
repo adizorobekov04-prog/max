@@ -11,7 +11,7 @@ TOKEN = os.getenv("MAX_BOT_TOKEN")
 if not TOKEN:
     raise ValueError("Не задана переменная окружения MAX_BOT_TOKEN!")
 
-ADMIN_ID = 123456789  # Замените на ваш реальный ID администратора
+ADMIN_ID = 227453727  # Замените на ваш реальный ID администратора
 
 bot = Bot(TOKEN)
 dp = Dispatcher()
